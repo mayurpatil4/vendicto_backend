@@ -1,0 +1,11 @@
+FROM eclipse-temurin:17.0.8.1_1-jdk-jammy as builder
+WORKDIR /app
+COPY . .
+RUN apt-get update -y && \
+    apt-get install dos2unix -y && \
+    dos2unix mvnw && \
+    ./mvnw clean package -DskipTests
+
+FROM eclipse-temurin:17.0.8.1_1-jre-jammy
+COPY --from=builder /app/target/vendicto-backend.jar .
+CMD java -jar ./vendicto-backend.jar
